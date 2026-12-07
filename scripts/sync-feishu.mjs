@@ -374,11 +374,25 @@ async function main() {
   const doPush = process.argv.includes('--push');
   if (published.length === 0) return;
   if (!doPush) {
-    console.log('\n确认无误后执行：npm run publish:feishu（转换 + 提交 + 推送上线）');
+    console.log('\n确认无误后执行：npm run publish:feishu（转换 + 构建部署上线 + git 备份）');
     return;
   }
+
+  // 1) 构建并直传部署到 Cloudflare Pages（本项目为 wrangler 直传模式）
+  try {
+    execSync('npm run build', { cwd: ROOT, stdio: 'inherit' });
+    execSync('npx -y wrangler@latest pages deploy dist --project-name=waytogeo --branch=main --commit-dirty=true', {
+      cwd: ROOT,
+      stdio: 'inherit',
+    });
+    console.log('\n✅ 已部署，https://waytogeo.org 约 1 分钟内全网生效。');
+  } catch (err) {
+    console.error('\n✗ 部署失败：' + err.message + '（Markdown 已写入，可手动执行 npm run build && npx wrangler pages deploy dist --project-name=waytogeo）');
+  }
+
+  // 2) git 提交推送（版本备份；直传模式下 push 不触发部署）
   if (!fs.existsSync(path.join(ROOT, '.git'))) {
-    console.log('\n（尚未 git init，跳过提交。上线前完成 README 的阶段 0 配置即可。）');
+    console.log('（尚未 git init，跳过版本备份。）');
     return;
   }
   try {
@@ -386,9 +400,9 @@ async function main() {
     execSync('git add -A', { cwd: ROOT, stdio: 'inherit' });
     execSync(`git commit -m ${JSON.stringify(msg)}`, { cwd: ROOT, stdio: 'inherit' });
     execSync('git push', { cwd: ROOT, stdio: 'inherit' });
-    console.log('\n已推送，Cloudflare Pages 构建约 1 分钟后上线。');
+    console.log('已推送 GitHub 备份。');
   } catch (err) {
-    console.error('\ngit 提交/推送失败：' + err.message + '（文件已写入，可手动提交）');
+    console.error('git 提交/推送失败：' + err.message + '（文件已写入并部署，可手动提交）');
   }
 }
 

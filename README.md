@@ -13,31 +13,19 @@ npm run build      # 输出到 dist/
 npm run preview    # 本地预览构建产物
 ```
 
-## 部署（二选一）
+## 部署
 
-### 方式 A：GitHub + Cloudflare Pages（推荐，推送即自动发布）
+**当前模式：Wrangler 直传（已上线）**——项目 `waytogeo` 已通过 wrangler 创建并部署，线上地址 https://waytogeo.org （自定义域）与 https://waytogeo.pages.dev 。
 
-1. 在 GitHub 新建仓库 `waytogeo`（建议 public——公开仓库让内容可 fork、可镜像、可被 LLM 索引，本身就是传播策略）：
-
-```bash
-git init && git add -A && git commit -m "init: waytogeo.org"
-git remote add origin git@github.com:<你的用户名>/waytogeo.git
-git push -u origin main
-```
-
-2. Cloudflare 控制台 → Workers & Pages → Create → Pages → Connect to Git，选择该仓库，构建配置：
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - 环境变量：`NODE_VERSION = 22`
-3. 到 Cloudflare DNS 把 `waytogeo.org` 绑定为该 Pages 项目的自定义域。
-
-### 方式 B：Wrangler 直传（不经过 GitHub）
+日常发布 = `npm run publish:feishu`（飞书转换 + 构建 + wrangler 部署 + git 备份推送）。
+不经过飞书的手动发布：
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name=waytogeo
+npx -y wrangler@latest pages deploy dist --project-name=waytogeo --branch=main
 ```
+
+注意：直传模式下 `git push` 仅作版本备份，**不会触发部署**。如需「push 即上线」，可在 dashboard 将 Pages 项目切换为 Git 集成，或在 GitHub Actions 用 wrangler-action 自动部署（仓库 Secrets 配置 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`）。
 
 ## 内容写作指南
 
@@ -51,7 +39,7 @@ npx wrangler pages deploy dist --project-name=waytogeo
 
 ## 发布一篇文章：分步操作（日常流程）
 
-> 前提（一次性）：完成上文「部署」的 GitHub + Cloudflare Pages 配置。之后每次发文只走 5 步。
+> 前提（已完成）：GitHub 仓库 TODD-WOO/waytogeo + Cloudflare Pages 项目 `waytogeo`（wrangler 直传模式）+ 自定义域 waytogeo.org。之后每次发文只走 5 步。
 
 1. **定内容**：确定三件事——标题；分类（`basics` 学术基础 / `policy` 行业政策 / `observation` 生态观察 / `practice` 实战方法）；slug（英文小写 + 短横线，如 `geo-for-b2b-exporters`，**发布后不要改**，文件名即永久 URL）。
 2. **建文件**：在 `src/content/articles/` 下新建 `<slug>.md`，按模板填：
@@ -77,10 +65,10 @@ npx wrangler pages deploy dist --project-name=waytogeo
 4. **发布**：
 
    ```bash
-   git add -A && git commit -m "发布：<标题>" && git push
+   npm run publish:feishu
    ```
 
-   Cloudflare Pages 自动构建，约 1 分钟全网生效。
+   自动完成：构建 + wrangler 部署到 Cloudflare Pages + git 备份推送。约 1 分钟全网生效。不用飞书时手动执行 `npm run build && npx -y wrangler@latest pages deploy dist --project-name=waytogeo --branch=main`。
 5. **确认**：访问 `https://waytogeo.org/articles/<slug>/`。全文 RSS、llms.txt、llms-full.txt、sitemap、Markdown 原文端点已全部自动更新——没有任何手动同步步骤。
 
 **变更类操作**：修改 = 编辑同一文件（实质修改加 `updatedDate`）；草稿 = frontmatter 加 `draft: true`（页面/RSS/llms 全部隐藏），发布时删掉该行；删除 = 删文件（外链会 404，过时内容建议改文首说明而非删除）。
