@@ -1,0 +1,68 @@
+---
+import { SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  /** 规范链接（绝对地址） */
+  url: string;
+  /** 本页 Markdown 原文地址（相对路径即可） */
+  mdUrl: string;
+  /** 发布日期字符串，如 2026年12月7日 */
+  date: string;
+}
+
+const { title, url, mdUrl, date } = Astro.props;
+const citeText = `WayToGeo. (${date}). ${title}. WayToGeo. ${url} （转载请注明出处）`;
+---
+
+<section class="not-prose mt-12 rounded-lg bg-surface p-5 shadow-ring" aria-label="引用与转载">
+  <p class="mono-label text-meta">引用本文</p>
+  <p id="cite-text" class="mt-3 break-all font-mono text-[13px] leading-6 text-fg2">{citeText}</p>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      data-copy-cite
+      class="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-fg shadow-ring transition-colors hover:bg-white/60"
+    >复制引用</button>
+    <button
+      type="button"
+      data-copy-md={mdUrl}
+      class="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-fg shadow-ring transition-colors hover:bg-white/60"
+    >复制 Markdown 全文</button>
+    <a
+      href={mdUrl}
+      class="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-fg shadow-ring transition-colors hover:bg-white/60"
+    >查看 Markdown 原文</a>
+  </div>
+  <p class="mt-4 text-xs leading-5 text-meta">
+    转载请署名「{SITE.name}」并保留原文链接。除特别声明外，本文采用
+    <a class="text-fg3 underline decoration-hairline-strong underline-offset-2 hover:text-link" href={SITE.license.url}>{SITE.license.name}</a> 许可。
+  </p>
+</section>
+
+<script>
+  function flash(btn: HTMLElement, done = '已复制 ✓') {
+    const original = btn.textContent;
+    btn.textContent = done;
+    setTimeout(() => {
+      btn.textContent = original;
+    }, 2000);
+  }
+
+  for (const btn of document.querySelectorAll('[data-copy-cite]')) {
+    btn.addEventListener('click', () => {
+      const text = document.getElementById('cite-text')?.textContent ?? '';
+      navigator.clipboard.writeText(text).then(() => flash(btn as HTMLElement));
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-copy-md]')) {
+    btn.addEventListener('click', () => {
+      const mdUrl = btn.getAttribute('data-copy-md') ?? '';
+      fetch(mdUrl)
+        .then((r) => r.text())
+        .then((t) => navigator.clipboard.writeText(t))
+        .then(() => flash(btn as HTMLElement));
+    });
+  }
+</script>

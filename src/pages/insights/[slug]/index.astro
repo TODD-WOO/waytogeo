@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE, fmtDate } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const insights = await getCollection('insights', ({ data }) => !data.draft);
+  return insights.map((insight) => ({ params: { slug: insight.id }, props: { insight } }));
+}
+
+const { insight } = Astro.props;
+const { Content } = await render(insight);
+const { data } = insight;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.pubDate.toISOString(),
+  inLanguage: 'zh-CN',
+  author: { '@type': 'Organization', name: SITE.author, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  mainEntityOfPage: canonical.href,
+  url: canonical.href,
+  license: SITE.dataLicense.url,
+  isAccessibleForFree: true,
+  keywords: [data.industry, 'GEO', '出海', 'AI 可见性'].join(', '),
+};
+---
+
+<BaseLayout
+  title={`${data.title} | ${SITE.name}`}
+  description={data.description}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12">
+    <nav class="flex items-center gap-2 text-sm text-fg3" aria-label="面包屑">
+      <a href="/insights/" class="transition-colors hover:text-fg">出海监测洞察</a>
+    </nav>
+
+    <h1 class="mt-5 text-3xl font-semibold leading-[1.2] tracking-[-0.03em] text-fg sm:text-4xl">{data.title}</h1>
+    <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-meta">
+      <span class="rounded-full bg-badge-bg px-2.5 py-0.5 text-xs font-medium text-badge-fg">{data.industry}</span>
+      <span>监测周期 <span class="font-mono">{data.period}</span></span>
+      <span>· 发布于 <time datetime={data.pubDate.toISOString()}>{fmtDate(data.pubDate)}</time></span>
+      <span>· {SITE.author}</span>
+    </p>
+
+    <!-- Metric Cards：Vercel 式大数字 -->
+    {
+      data.keyMetrics.length > 0 && (
+        <div class="mt-9 grid gap-4 sm:grid-cols-3">
+          {data.keyMetrics.map((m) => (
+            <div class="rounded-lg bg-white p-5 shadow-ring">
+              <div class="text-3xl font-semibold tracking-[-0.02em] text-fg">{m.value}</div>
+              <div class="mt-2 text-sm font-medium text-fg">{m.label}</div>
+              {m.note && <div class="mt-1.5 text-xs leading-5 text-meta">{m.note}</div>}
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="prose prose-zinc mt-10 max-w-none">
+      <Content />
+    </div>
+
+    {
+      data.dataset && (
+        <div class="mt-10 rounded-lg bg-white p-5 shadow-ring">
+          <p class="mono-label text-meta">Open Dataset</p>
+          <p class="mt-2.5 text-sm leading-6 text-fg2">
+            本报告原始数据开放下载（{data.dataset.license}）：
+            <a class="font-medium text-link hover:underline" href={data.dataset.url}>
+              {data.dataset.url}
+            </a>
+          </p>
+        </div>
+      )
+    }
+
+    <section class="mt-12 rounded-lg bg-surface p-5 shadow-ring" aria-label="引用与转载">
+      <p class="mono-label text-meta">引用本报告</p>
+      <p class="mt-3 break-all font-mono text-[13px] leading-6 text-fg2">
+        WayToGeo. ({fmtDate(data.pubDate)}). {data.title}. WayToGeo. {canonical.href}
+      </p>
+      <p class="mt-3 text-xs leading-5 text-meta">
+        监测数据采用 <a class="text-fg3 underline decoration-hairline-strong underline-offset-2 hover:text-link" href={SITE.dataLicense.url}>{SITE.dataLicense.name}</a> 许可，引用时请注明监测方法与周期。
+      </p>
+    </section>
+  </article>
+</BaseLayout>

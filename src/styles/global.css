@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@plugin "@tailwindcss/typography";
+
+/* ── Vercel 设计系统 tokens（来源：OpenDesign design-systems/vercel）────────
+ * 纯白画布 + #171717 Vercel Black；shadow-as-border 取代传统边框；
+ * 蓝色只用于链接/徽章等 chromatic 时刻；区块之间无色差，只用细线分隔。 */
+@theme {
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono",
+    Menlo, Monaco, "Roboto Mono", monospace;
+
+  /* 前景四级灰阶 */
+  --color-fg: #171717;
+  --color-fg2: #4d4d4d;
+  --color-fg3: #666666;
+  --color-meta: #808080;
+
+  /* 边框与表面 */
+  --color-hairline: rgba(0, 0, 0, 0.08);
+  --color-hairline-soft: rgba(0, 0, 0, 0.04);
+  --color-hairline-strong: #ebebeb;
+  --color-surface: #fafafa;
+
+  /* chromatic 时刻：链接蓝 / 徽章蓝 / 控制台三色 */
+  --color-link: #0072f5;
+  --color-accent: #0070f3;
+  --color-badge-bg: #ebf5ff;
+  --color-badge-fg: #0068d6;
+  --color-console-blue: #0070f3;
+  --color-console-purple: #7928ca;
+  --color-console-pink: #eb367f;
+
+  /* 阴影系统：shadow-as-border 是签名 */
+  --shadow-ring: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-ring-light: 0 0 0 1px #ebebeb;
+  --shadow-card:
+    0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04),
+    0 8px 8px -8px rgba(0, 0, 0, 0.04), 0 0 0 1px #fafafa;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    font-feature-settings: "liga";
+  }
+
+  ::selection {
+    background-color: rgb(0 112 243 / 0.15);
+  }
+
+  /* 工程化的 2px 聚焦环（Vercel --ds-focus-color） */
+  :focus-visible {
+    outline: 2px solid hsl(212 100% 48%);
+    outline-offset: 2px;
+  }
+}
+
+/* ── 长文排版：Vercel 灰阶 ─────────────────────────────────────────── */
+.prose {
+  --tw-prose-body: #4d4d4d;
+  --tw-prose-headings: #171717;
+  --tw-prose-lead: #4d4d4d;
+  --tw-prose-links: #0072f5;
+  --tw-prose-bold: #171717;
+  --tw-prose-counters: #808080;
+  --tw-prose-bullets: #d4d4d4;
+  --tw-prose-hr: rgba(0, 0, 0, 0.08);
+  --tw-prose-th-borders: rgba(0, 0, 0, 0.1);
+  --tw-prose-td-borders: rgba(0, 0, 0, 0.06);
+  --tw-prose-code: #171717;
+  --tw-prose-pre-bg: #0a0a0a;
+  --tw-prose-pre-code: #fafafa;
+  --tw-prose-captions: #808080;
+}
+
+.prose :where(h1, h2, h3, h4) {
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.prose :where(strong) {
+  font-weight: 600;
+  color: #171717;
+}
+
+.prose :where(a) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* 中文排版微调：避免标点悬挂突兀、优化段落节奏 */
+.prose p {
+  text-align: justify;
+}
+.prose table {
+  font-size: 0.875em;
+}
+
+/* 等宽技术标签（developer console voice） */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

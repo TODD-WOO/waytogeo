@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE, TOOL_CATEGORIES, fmtDate } from '../lib/site';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const insights = (await getCollection('insights', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const tools = await getCollection('tools');
+
+const sections = [
+  {
+    no: '01',
+    title: '学术与政策',
+    href: '/articles/?cat=basics',
+    desc: 'GEO 技术原理的最新论文支持，与 AI 巨头平台政策变化的持续追踪。',
+  },
+  {
+    no: '02',
+    title: '生态观察',
+    href: '/articles/?cat=observation',
+    desc: '出海 GEO 生态与中国 GEO 生态的双向观察：一边是开放协同，一边是巨头闭环，打法完全不同。',
+  },
+  {
+    no: '03',
+    title: '出海监测洞察',
+    href: '/insights/',
+    desc: '建筑设备、消费级硬件等中国产品品类的 AI 可见性监测报告，数据开放下载。',
+  },
+  {
+    no: '04',
+    title: 'GEO 工具库',
+    href: '/tools/',
+    desc: 'AI 可见性监测、智能体友好性评测、语料生产与投放工具的搜集与独立评价。',
+  },
+];
+---
+
+<BaseLayout title={SITE.title}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-hairline">
+    <!-- 大气辉光：pastel multi-color，barely visible -->
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div class="absolute left-1/2 top-[-120px] h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-console-blue/10 blur-[120px]"></div>
+      <div class="absolute left-[30%] top-[-40px] h-[240px] w-[420px] rounded-full bg-console-purple/8 blur-[110px]"></div>
+    </div>
+    <div class="relative mx-auto max-w-3xl px-4 py-24 text-center sm:py-28">
+      <p class="mono-label text-meta">GEO · Generative Engine Optimization</p>
+      <h1 class="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-0.05em] text-fg sm:text-5xl">
+        让品牌<span class="bg-gradient-to-r from-console-blue to-console-purple bg-clip-text text-transparent">被 AI 搜索看见</span>，<br class="hidden sm:block" />让中国企业读懂全球规则
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-fg2">
+        当买家开始向 ChatGPT、Perplexity、Google AI 提问，而不是搜索关键词，可见性的规则正在被重写。
+        WayToGeo 追踪学术与政策，观察中外两种 GEO 生态，发布中国产品出海的 AI 可见性监测，评测 GEO 工具链。
+      </p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a href="/articles/" class="rounded-md bg-fg px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black/80">阅读文章</a>
+        <a href="/insights/" class="rounded-md bg-white px-4 py-2 text-sm font-medium text-fg shadow-ring transition-colors hover:bg-surface">查看出海洞察</a>
+        <a href="/about/" class="px-2 py-2 text-sm font-medium text-link hover:underline">本站如何做 GEO →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四大板块 -->
+  <section class="mx-auto max-w-5xl px-4 py-20">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {
+        sections.map((s) => (
+          <a href={s.href} class="group rounded-lg bg-white p-6 shadow-ring transition-shadow hover:shadow-card">
+            <p class="font-mono text-xs font-medium text-meta">{s.no}</p>
+            <h2 class="mt-2 text-lg font-semibold tracking-[-0.01em] text-fg transition-colors group-hover:text-link">{s.title}</h2>
+            <p class="mt-2 text-sm leading-6 text-fg2">{s.desc}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 最新文章 -->
+  <section class="border-t border-hairline">
+    <div class="mx-auto max-w-5xl px-4 py-20">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg">最新文章</h2>
+        <a href="/articles/" class="text-sm font-medium text-link hover:underline">全部文章 →</a>
+      </div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          articles.slice(0, 6).map((a) => (
+            <ArticleCard
+              title={a.data.title}
+              url={`/articles/${a.id}/`}
+              date={a.data.pubDate}
+              category={a.data.category}
+              description={a.data.description}
+              updated={a.data.updatedDate}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 出海洞察 -->
+  <section class="border-t border-hairline">
+    <div class="mx-auto max-w-5xl px-4 py-20">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg">出海监测洞察</h2>
+        <a href="/insights/" class="text-sm font-medium text-link hover:underline">全部洞察 →</a>
+      </div>
+      <div class="mt-8 rounded-lg bg-white shadow-ring">
+        {
+          insights.slice(0, 3).map((i, idx) => (
+            <a
+              href={`/insights/${i.id}/`}
+              class:list={[
+                'flex flex-wrap items-baseline justify-between gap-2 px-6 py-4 transition-colors hover:bg-surface',
+                idx > 0 && 'border-t border-hairline-soft',
+              ]}
+            >
+              <span class="text-sm font-medium text-fg transition-colors hover:text-link">{i.data.title}</span>
+              <span class="font-mono text-xs text-meta">
+                {i.data.industry} · {i.data.period}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具速览 + 订阅 -->
+  <section class="border-t border-hairline">
+    <div class="mx-auto max-w-5xl px-4 py-20">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-2xl font-semibold tracking-[-0.02em] text-fg">GEO 工具速览</h2>
+        <a href="/tools/" class="text-sm font-medium text-link hover:underline">进入工具库 →</a>
+      </div>
+      <div class="mt-8 flex flex-wrap gap-2">
+        {
+          tools.map((t) => (
+            <a href={`/tools/${t.id}/`} class="rounded-full bg-white px-4 py-1.5 text-sm text-fg2 shadow-ring transition-colors hover:bg-surface hover:text-fg">
+              {t.data.name}
+            </a>
+          ))
+        }
+        <span class="rounded-full border border-dashed border-hairline-strong px-4 py-1.5 text-sm text-meta">
+          {Object.values(TOOL_CATEGORIES).map((c) => c.label).join(' / ')} …
+        </span>
+      </div>
+
+      <!-- 终端风订阅区：developer console voice -->
+      <div class="mt-12 overflow-hidden rounded-xl bg-[#0a0a0a]">
+        <div class="flex items-center gap-2 border-b border-white/10 px-5 py-3">
+          <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+          <span class="ml-2 font-mono text-xs text-white/40">waytogeo@edge ~ %</span>
+        </div>
+        <div class="space-y-2.5 px-5 py-5 font-mono text-[13px] leading-6">
+          <p><span class="text-white/40">$</span> <a href="/rss.xml" class="text-console-blue hover:underline">curl waytogeo.org/rss.xml</a> <span class="text-white/40"># 全文 RSS，欢迎订阅</span></p>
+          <p><span class="text-white/40">$</span> <a href="/llms.txt" class="text-console-purple hover:underline">curl waytogeo.org/llms.txt</a> <span class="text-white/40"># LLM 站点导览</span></p>
+          <p><span class="text-white/40">$</span> <a href="/llms-full.txt" class="text-console-pink hover:underline">curl waytogeo.org/llms-full.txt</a> <span class="text-white/40"># 全站文本</span></p>
+          <p class="text-white/60">本站内容以 Markdown 开放原文、以结构化数据供 AI 引擎引用——欢迎转载与引用。</p>
+          <p class="text-white/30">邮件订阅 · coming soon</p>
+        </div>
+        <p class="border-t border-white/10 px-5 py-3 font-mono text-xs text-white/30">最后构建于 {fmtDate(new Date())}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

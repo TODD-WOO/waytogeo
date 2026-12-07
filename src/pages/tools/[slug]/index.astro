@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE, TOOL_CATEGORIES, TOOL_ORIGINS, fmtDate } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const tools = await getCollection('tools');
+  return tools.map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+
+const { tool } = Astro.props;
+const { Content } = await render(tool);
+const { data } = tool;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: data.name,
+  url: data.url,
+  description: data.description,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'zh-CN',
+  isAccessibleForFree: true,
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout title={`${data.name} · GEO 工具评测 | ${SITE.name}`} description={data.description} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-3xl px-4 py-12">
+    <nav class="flex items-center gap-2 text-sm text-fg3" aria-label="面包屑">
+      <a href="/tools/" class="transition-colors hover:text-fg">GEO 工具库</a>
+    </nav>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-4xl">{data.name}</h1>
+      <a
+        href={data.url}
+        target="_blank"
+        rel="noopener nofollow"
+        class="rounded-md bg-fg px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black/80"
+      >访问官网 ↗</a>
+    </div>
+
+    <p class="mt-4 leading-7 text-fg2">{data.description}</p>
+
+    <dl class="mt-8 grid gap-x-8 gap-y-5 rounded-lg bg-white p-6 text-sm shadow-ring sm:grid-cols-2">
+      <div>
+        <dt class="mono-label text-meta">类别</dt>
+        <dd class="mt-1.5 font-medium text-fg">{TOOL_CATEGORIES[data.category]?.label ?? data.category}</dd>
+      </div>
+      <div>
+        <dt class="mono-label text-meta">生态</dt>
+        <dd class="mt-1.5 font-medium text-fg">{TOOL_ORIGINS[data.origin] ?? data.origin}</dd>
+      </div>
+      <div>
+        <dt class="mono-label text-meta">定价</dt>
+        <dd class="mt-1.5 font-medium text-fg">{data.pricing}</dd>
+      </div>
+      <div>
+        <dt class="mono-label text-meta">评测状态</dt>
+        <dd class="mt-1.5 font-medium text-fg">
+          {data.status}
+          {data.evaluatedDate && <span class="text-meta">（{fmtDate(data.evaluatedDate)}）</span>}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="prose prose-zinc mt-10 max-w-none">
+      <Content />
+    </div>
+
+    <section class="mt-12 rounded-lg bg-surface p-5 shadow-ring" aria-label="引用">
+      <p class="mono-label text-meta">引用本页</p>
+      <p class="mt-3 break-all font-mono text-[13px] leading-6 text-fg2">
+        WayToGeo. ({data.evaluatedDate ? fmtDate(data.evaluatedDate) : fmtDate(new Date())}). {data.name} · GEO 工具评测. WayToGeo. {canonical.href}
+      </p>
+    </section>
+  </article>
+</BaseLayout>

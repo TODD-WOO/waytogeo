@@ -1,0 +1,33 @@
+---
+import { ARTICLE_CATEGORIES, fmtDate } from '../lib/site';
+
+interface Props {
+  title: string;
+  url: string;
+  date: Date;
+  category: string;
+  description: string;
+  updated?: Date;
+}
+
+const { title, url, date, category, description, updated } = Astro.props;
+const cat = ARTICLE_CATEGORIES[category];
+---
+
+<article class="group flex h-full flex-col rounded-lg bg-white p-5 shadow-ring transition-shadow hover:shadow-card">
+  <div class="flex items-center gap-2.5 text-xs">
+    <span class="rounded-full bg-badge-bg px-2.5 py-0.5 text-xs font-medium text-badge-fg">{cat?.label ?? category}</span>
+    <time class="font-mono text-xs text-meta" datetime={date.toISOString()}>{fmtDate(date)}</time>
+  </div>
+  <h3 class="mt-2.5 text-base font-semibold leading-6 tracking-[-0.01em]">
+    <a href={url} class="text-fg transition-colors group-hover:text-link">{title}</a>
+  </h3>
+  <p class="mt-1.5 flex-1 text-sm leading-6 text-fg2">{description}</p>
+  {
+    updated && (
+      <p class="mt-2.5 text-xs text-meta">
+        更新于 <time datetime={updated.toISOString()}>{fmtDate(updated)}</time>
+      </p>
+    )
+  }
+</article>

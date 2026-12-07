@@ -1,0 +1,85 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogType = 'website',
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
+const items = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+// 站点级结构化数据：每个页面都带
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  alternateName: 'waytogeo.org',
+  url: SITE.url,
+  description: SITE.description,
+  inLanguage: SITE.lang,
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+// 分析统计：部署时设置 PUBLIC_ANALYTICS_SRC（如 Umami script 地址）与
+// PUBLIC_ANALYTICS_ID 即可启用，不设置则不输出任何第三方请求
+const { PUBLIC_ANALYTICS_SRC, PUBLIC_ANALYTICS_ID } = import.meta.env;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large'}
+    />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} is:inline />
+    {items.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} is:inline />)}
+    {
+      PUBLIC_ANALYTICS_SRC && (
+        <script
+          is:inline
+          async
+          defer
+          src={PUBLIC_ANALYTICS_SRC}
+          data-website-id={PUBLIC_ANALYTICS_ID}
+        />
+      )
+    }
+  </head>
+  <body class="bg-white text-fg antialiased">
+    <Header />
+    <main><slot /></main>
+    <Footer />
+  </body>
+</html>

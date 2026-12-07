@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, fmtDate } from '../../lib/site';
+
+const insights = (await getCollection('insights', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title={`出海监测洞察 | ${SITE.name}`}
+  description="各类中国产品品类的出海 GEO 监测洞察：AI 引擎中的品牌可见性、引用份额与竞争格局。数据开放下载（CC BY 4.0）。"
+>
+  <div class="mx-auto max-w-5xl px-4 py-16">
+    <header>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-fg">出海监测洞察</h1>
+      <p class="mt-4 max-w-2xl leading-7 text-fg2">
+        面向建筑设备、消费级硬件等中国出海产品品类，持续监测品牌在主流 AI 引擎回答中的可见性与引用格局。
+        所有报告的原始数据采用 <a class="text-link hover:underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 开放。
+      </p>
+    </header>
+
+    <div class="mt-9 grid gap-4 sm:grid-cols-2">
+      {
+        insights.map((i) => (
+          <a href={`/insights/${i.id}/`} class="group flex h-full flex-col rounded-lg bg-white p-6 shadow-ring transition-shadow hover:shadow-card">
+            <div class="flex items-center gap-2.5 text-xs">
+              <span class="rounded-full bg-badge-bg px-2.5 py-0.5 font-medium text-badge-fg">{i.data.industry}</span>
+              <span class="font-mono text-xs text-meta">{i.data.period}</span>
+            </div>
+            <h2 class="mt-3 text-lg font-semibold tracking-[-0.01em] text-fg transition-colors group-hover:text-link">{i.data.title}</h2>
+            <p class="mt-2 flex-1 text-sm leading-6 text-fg2">{i.data.description}</p>
+            <p class="mt-4 text-xs text-meta">发布于 {fmtDate(i.data.pubDate)}</p>
+          </a>
+        ))
+      }
+    </div>
+
+    {
+      insights.length === 0 && (
+        <p class="mt-12 text-center text-sm text-meta">首批报告正在制作中。</p>
+      )
+    }
+  </div>
+</BaseLayout>

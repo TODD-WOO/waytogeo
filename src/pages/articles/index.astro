@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE, ARTICLE_CATEGORIES } from '../../lib/site';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const catKeys = Object.keys(ARTICLE_CATEGORIES);
+---
+
+<BaseLayout
+  title={`文章与观察 | ${SITE.name}`}
+  description="GEO/AEO 学术基础、行业政策跟踪、中外生态观察与实战方法。"
+>
+  <div class="mx-auto max-w-5xl px-4 py-16">
+    <header>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-fg">文章与观察</h1>
+      <p class="mt-4 max-w-2xl leading-7 text-fg2">
+        学术基础、行业政策、生态观察与实战方法。持续更新，全文 RSS 订阅可用。
+      </p>
+    </header>
+
+    <!-- 分类筛选：Vercel 导航 pill -->
+    <div class="mt-9 flex flex-wrap gap-2" id="cat-filters">
+      <button type="button" data-filter="all" class="rounded-full bg-fg px-4 py-1.5 text-sm font-medium text-white">全部</button>
+      {
+        catKeys.map((k) => (
+          <button
+            type="button"
+            data-filter={k}
+            class="rounded-full bg-white px-4 py-1.5 text-sm text-fg2 shadow-ring transition-colors hover:bg-surface hover:text-fg"
+          >
+            {ARTICLE_CATEGORIES[k].label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" id="article-list">
+      {
+        articles.map((a) => (
+          <div data-category={a.data.category}>
+            <ArticleCard
+              title={a.data.title}
+              url={`/articles/${a.id}/`}
+              date={a.data.pubDate}
+              category={a.data.category}
+              description={a.data.description}
+              updated={a.data.updatedDate}
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <p id="cat-empty" class="mt-12 hidden text-center text-sm text-meta">该分类下暂无文章。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  // 分类筛选：支持 /articles/?cat=basics 直达（页脚板块链接用）
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#cat-filters [data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#article-list [data-category]');
+  const empty = document.getElementById('cat-empty');
+
+  const activeClasses = ['rounded-full', 'px-4', 'py-1.5', 'text-sm', 'font-medium', 'bg-fg', 'text-white'];
+  const idleClasses = ['rounded-full', 'bg-white', 'px-4', 'py-1.5', 'text-sm', 'text-fg2', 'shadow-ring', 'transition-colors', 'hover:bg-surface', 'hover:text-fg'];
+
+  function apply(filter: string) {
+    let visible = 0;
+    for (const c of cards) {
+      const show = filter === 'all' || c.dataset.category === filter;
+      c.style.display = show ? '' : 'none';
+      if (show) visible++;
+    }
+    if (empty) empty.classList.toggle('hidden', visible > 0);
+    for (const b of buttons) {
+      b.className = (b.dataset.filter === filter ? activeClasses : idleClasses).join(' ');
+    }
+  }
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter ?? 'all';
+      const url = new URL(location.href);
+      if (f === 'all') url.searchParams.delete('cat');
+      else url.searchParams.set('cat', f);
+      history.replaceState(null, '', url);
+      apply(f);
+    });
+  }
+
+  const initial = new URLSearchParams(location.search).get('cat');
+  if (initial && initial !== 'all') apply(initial);
+</script>

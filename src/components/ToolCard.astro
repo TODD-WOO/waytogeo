@@ -1,0 +1,48 @@
+---
+import { TOOL_CATEGORIES, TOOL_ORIGINS } from '../lib/site';
+
+interface Props {
+  tool: {
+    id: string;
+    data: {
+      name: string;
+      description: string;
+      category: string;
+      origin: string;
+      pricing: string;
+      status: string;
+      url: string;
+    };
+  };
+}
+
+const { tool } = Astro.props;
+const { data } = tool;
+const statusBadge =
+  data.status === '已评测'
+    ? 'bg-emerald-50 text-emerald-700'
+    : data.status === '观察中'
+      ? 'bg-badge-bg text-badge-fg'
+      : 'bg-surface text-fg3';
+---
+
+<article class="flex h-full flex-col rounded-lg bg-white p-5 shadow-ring">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h3 class="text-base font-semibold tracking-[-0.01em]">
+        <a href={`/tools/${tool.id}/`} class="text-fg transition-colors hover:text-link">{data.name}</a>
+      </h3>
+      <p class="mt-1 font-mono text-xs text-meta">
+        {TOOL_CATEGORIES[data.category]?.label ?? data.category} · {TOOL_ORIGINS[data.origin] ?? data.origin}
+      </p>
+    </div>
+    <span class={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadge}`}>{data.status}</span>
+  </div>
+  <p class="mt-2.5 flex-1 text-sm leading-6 text-fg2">{data.description}</p>
+  <div class="mt-3.5 flex items-center justify-between border-t border-hairline-soft pt-3 text-xs">
+    <span class="text-meta">定价：{data.pricing}</span>
+    <a href={data.url} target="_blank" rel="noopener nofollow" class="font-medium text-link hover:underline">
+      官网 ↗
+    </a>
+  </div>
+</article>

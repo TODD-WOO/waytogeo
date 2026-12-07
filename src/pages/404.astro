@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+---
+
+<BaseLayout title={`页面不存在 | ${SITE.name}`} noindex>
+  <div class="mx-auto max-w-3xl px-4 py-28 text-center">
+    <p class="mono-label text-meta">Error 404</p>
+    <p class="mt-5 text-5xl font-semibold tracking-[-0.05em] text-fg">404</p>
+    <p class="mt-5 text-lg text-fg2">这个页面不存在，或已被移动。</p>
+    <div class="mt-8 flex items-center justify-center gap-3">
+      <a href="/" class="rounded-md bg-fg px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black/80">回首页</a>
+      <a href="/articles/" class="rounded-md bg-white px-4 py-2 text-sm font-medium text-fg shadow-ring transition-colors hover:bg-surface">浏览文章</a>
+    </div>
+  </div>
+</BaseLayout>

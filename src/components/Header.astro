@@ -1,0 +1,49 @@
+---
+const links = [
+  { href: '/articles/', label: '文章' },
+  { href: '/insights/', label: '出海洞察' },
+  { href: '/tools/', label: '工具库' },
+  { href: '/about/', label: '关于' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur shadow-[0_1px_0_0_rgba(0,0,0,0.08)]">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+    <a href="/" class="flex items-center gap-2.5">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4 fill-fg" aria-hidden="true">
+        <path d="M12 3 L23 21 H1 Z" />
+      </svg>
+      <span class="text-base font-semibold tracking-[-0.01em] text-fg">WayToGeo</span>
+      <span class="hidden text-xs text-meta sm:inline">GEO · AEO 出海智库</span>
+    </a>
+    <nav class="flex items-center gap-0.5 text-sm" aria-label="主导航">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class:list={[
+              'rounded-md px-2.5 py-1.5 font-medium transition-colors sm:px-3',
+              isActive(l.href)
+                ? 'text-fg'
+                : 'text-fg3 hover:text-fg',
+            ]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+      <a
+        href="/rss.xml"
+        aria-label="RSS 订阅"
+        title="RSS 订阅（全文）"
+        class="ml-1 rounded-md px-2 py-1.5 text-meta transition-colors hover:text-fg"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4">
+          <path d="M3.75 3.75a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1 13 13 0 0 1 13 13 1 1 0 0 0 1 1h.5a1 1 0 0 0 1-1A15.5 15.5 0 0 0 3.75 3.75Zm0 6a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1 7 7 0 0 1 7 7 1 1 0 0 0 1 1h.5a1 1 0 0 0 1-1A9.5 9.5 0 0 0 3.75 9.75Zm2.25 6.75a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/>
+        </svg>
+      </a>
+    </nav>
+  </div>
+</header>

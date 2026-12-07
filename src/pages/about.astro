@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: '关于 WayToGeo',
+  url: `${SITE.url}/about/`,
+  description: 'WayToGeo 的定位、编辑立场、转载许可与本站的 GEO 实践。',
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout title={`关于本站 | ${SITE.name}`} description="WayToGeo 的定位、编辑立场、转载许可与本站的 GEO 实践。" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-3xl px-4 py-12">
+    <h1 class="text-3xl font-semibold tracking-[-0.03em] text-fg">关于 WayToGeo</h1>
+
+    <div class="prose prose-zinc mt-8 max-w-none">
+      <h2>我们做什么</h2>
+      <p>
+        WayToGeo 是一个关于 GEO（生成式引擎优化，Generative Engine Optimization）与 AEO（答案引擎优化）的研究与洞察阵地，坚持三个标准：<strong>公正</strong>（工具与策略评价不带商业倾斜）、<strong>专业</strong>（从论文与一手数据出发）、<strong>及时</strong>（跟进平台政策的快速变化）。
+      </p>
+      <p>内容分为四个板块：</p>
+      <ol>
+        <li><strong>学术基础与行业政策</strong>：跟进 GEO 技术原理的最新论文支持，以及 AI 巨头平台政策变化的持续追踪。</li>
+        <li><strong>出海 GEO 生态与中国 GEO 生态观察</strong>：这两个生态非常不同——中国的生态是巨头的封闭闭环；海外（尤其美国）的生态以数据流通为基础，强调垂直、分工与协同。两个市场的打法因此完全不同。让中国企业出去了解海外市场，和让海外企业了解中国市场，同样重要。</li>
+        <li><strong>出海 GEO 监测洞察</strong>：发布建筑设备、消费级硬件等各类中国产品品类的 AI 可见性监测报告。</li>
+        <li><strong>GEO 工具库</strong>：搜集与评价 GEO 智能体工具、AI 可见性监测工具、网站智能体友好性评测工具，以及语料、视频、播客等数据的生产与投放工具。</li>
+      </ol>
+
+      <h2>编辑立场</h2>
+      <ul>
+        <li>工具库中的评价独立进行，不收排名费，不与厂商交换评级。</li>
+        <li>凡引用论文、报告或数据，均注明来源与链接；无法核实的说法会明确标注。</li>
+        <li>观点文章与事实报道分开署名、分开标注。</li>
+      </ul>
+
+      <h2>转载与许可</h2>
+      <p>
+        我们希望内容被方便地传播与转载：除特别声明外，文章采用
+        <a href={SITE.license.url}>{SITE.license.name}</a> 许可——署名、非商业、相同方式共享；
+        监测数据采用 <a href={SITE.dataLicense.url}>{SITE.dataLicense.name}</a> 许可。转载请署名「WayToGeo」并保留原文链接。
+      </p>
+      <p>
+        每篇文章都提供 Markdown 原文（<code>/articles/&lt;slug&gt;.md</code>），页面上有「复制 Markdown 全文」按钮；全文 RSS 与
+        <code>llms-full.txt</code> 可供阅读器与 AI 引擎直接获取全部文本。
+      </p>
+
+      <h2>本站如何做 GEO</h2>
+      <p>讲 GEO 的网站，自己首先要被 AI 引擎看见。本站把方法论直接实现成了架构默认值：</p>
+      <ul>
+        <li><code>robots.txt</code> 明确放行 GPTBot、ClaudeBot、PerplexityBot、Google-Extended 等主流 AI 爬虫；</li>
+        <li>提供 <a href="/llms.txt"><code>llms.txt</code></a> 与 <a href="/llms-full.txt"><code>llms-full.txt</code></a> 全站文本；</li>
+        <li>每篇文章输出 Markdown 原文端点；</li>
+        <li>全站服务端渲染为纯 HTML，配 Schema.org 结构化数据（Article / SoftwareApplication / Dataset）；</li>
+        <li>工具库每个工具拥有独立稳定 URL，监测报告开放数据下载（CC BY 4.0）。</li>
+      </ul>
+      <p>这套实现本身就可以被检验——查看本站源码与 <a href="/robots.txt">robots.txt</a>。</p>
+
+      <h2>主理人</h2>
+      <p>
+        WayToGeo 由资深出海从业者发起，长期从事出海 GEO 服务。（个人简介与联系方式待补充。）
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { SITE, TOOL_CATEGORIES } from '../../lib/site';
+
+const tools = (await getCollection('tools')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const catKeys = Object.keys(TOOL_CATEGORIES);
+---
+
+<BaseLayout
+  title={`GEO 工具库 | ${SITE.name}`}
+  description="GEO 智能体工具、AI 可见性监测工具、网站智能体友好性评测与数据生产投放工具的搜集与独立评价。"
+>
+  <div class="mx-auto max-w-5xl px-4 py-16">
+    <header>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-fg">GEO 工具库</h1>
+      <p class="mt-4 max-w-2xl leading-7 text-fg2">
+        搜集与评价 AI 可见性监测、智能体友好性评测、语料与内容生产、投放分发等 GEO 工具链。
+        <strong class="font-semibold text-fg">所有评价独立进行，不收排名费，不与厂商交换评级。</strong>
+        每个工具拥有独立页面，便于 AI 引擎引用。
+      </p>
+    </header>
+
+    <div class="mt-9 flex flex-wrap gap-2" id="tool-filters">
+      <button type="button" data-filter="all" class="rounded-full bg-fg px-4 py-1.5 text-sm font-medium text-white">全部</button>
+      {
+        catKeys.map((k) => (
+          <button
+            type="button"
+            data-filter={k}
+            class="rounded-full bg-white px-4 py-1.5 text-sm text-fg2 shadow-ring transition-colors hover:bg-surface hover:text-fg"
+          >
+            {TOOL_CATEGORIES[k].label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="mt-9 grid gap-4 sm:grid-cols-2" id="tool-grid">
+      {
+        tools.map((t) => (
+          <div data-category={t.data.category}>
+            <ToolCard tool={t} />
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-12 text-xs leading-6 text-meta">
+      提示：工具清单持续搜集与更新中，中国生态的工具条目正在补充。若你是工具厂商，欢迎提供产品资料，但评测结论不受厂商影响。
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#tool-filters [data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#tool-grid [data-category]');
+
+  const activeClasses = ['rounded-full', 'px-4', 'py-1.5', 'text-sm', 'font-medium', 'bg-fg', 'text-white'];
+  const idleClasses = ['rounded-full', 'bg-white', 'px-4', 'py-1.5', 'text-sm', 'text-fg2', 'shadow-ring', 'transition-colors', 'hover:bg-surface', 'hover:text-fg'];
+
+  function apply(filter: string) {
+    for (const c of cards) {
+      c.style.display = filter === 'all' || c.dataset.category === filter ? '' : 'none';
+    }
+    for (const b of buttons) {
+      b.className = (b.dataset.filter === filter ? activeClasses : idleClasses).join(' ');
+    }
+  }
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => apply(b.dataset.filter ?? 'all'));
+  }
+</script>
