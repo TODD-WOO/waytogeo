@@ -75,25 +75,24 @@ npx -y wrangler@latest pages deploy dist --project-name=waytogeo --branch=main
 
 **AI 代办**：把第 1 步的内容决策（标题/分类/要点）告诉 ZCode，第 2–4 步可全部代办，你只做内容判断。
 
-## 飞书写作流水线（一条命令发布）
+## 飞书写作流水线（一条命令发布，已配置完成 ✅）
 
 在飞书里写文章，本地跑一条命令即抓取、转换、发布：
 
 ```bash
-npm run sync:feishu      # 只转换，本地预览确认
-npm run publish:feishu   # 转换 + git commit + push 上线
+npm run sync:feishu      # 只转换，本地预览确认（draft=true 的文档会跳过）
+npm run publish:feishu   # 转换 + 构建 + wrangler 部署上线 + git 备份推送
 ```
 
-### 一次性配置
+### 当前配置（已完成，无需重做）
 
-1. 在 [open.feishu.cn](https://open.feishu.cn) 创建**企业自建应用**，记下 App ID / App Secret；
-2. 应用「权限管理」开通 `docx:document:readonly` 与 `drive:drive:readonly`，创建版本发布生效；
-3. `cp .env.example .env` 填入凭据（.env 已被 gitignore，不会进仓库；部署到 GitHub Actions 时改用仓库 Secrets）；
-4. 飞书里建一个「GEO发布」文件夹，把链接填进 `scripts/feishu.config.json` 的 `folder` 字段，并把该文件夹**分享给应用**（分享面板 → 添加文档应用，可阅读）。
+- **凭据**：`.env` 中已填入自建应用「WaytoGEO发布助手」的 App ID / App Secret（版本 1.0.1，含 `docx:document:readonly`、`drive:drive:readonly`、`drive:drive` 权限，已管理员审核发布）；
+- **发布文件夹**：应用在其自有云空间创建了「GEO发布」文件夹，并以**可编辑**身份共享给 todd wu——在飞书左侧「共享文件夹」中打开即可写文档。应用作为文件夹所有者天然可读，无需逐篇「添加文档应用」；
+- 文件夹 token 已写入 `scripts/feishu.config.json`。
 
 ### 写作约定
 
-- 文档标题 = 文章标题；文档放进「GEO发布」文件夹即视为待发布；
+- 文档标题 = 文章标题；放进「GEO发布」文件夹即视为待发布；
 - 正文第一个块可写元信息（全部可选，不写用默认值）：
 
   ```text
@@ -105,7 +104,8 @@ npm run publish:feishu   # 转换 + git commit + push 上线
   - `draft=true` 表示仅同步不发布（本地可预览、页面与 RSS 隐藏）
 - 图片自动下载到 `public/images/<slug>/`（飞书图床有鉴权，必须本地化）；
 - 不支持的飞书块（画板、多维表格、电子表格、附件等）会跳过并在控制台提示，标题/正文/表格/代码/图片/列表均正常转换；
-- 已发布文档的 `pubDate` 与 slug 记录在 `scripts/feishu-sync.json`（随仓库提交）；文档有修改再次同步会自动追加 `updatedDate`。
+- 已发布文档的 `pubDate` 与 slug 记录在 `scripts/feishu-sync.json`（随仓库提交）；文档有修改再次同步会自动追加 `updatedDate`；
+- 应用权限变更需企业管理员审核（当前管理员即开发者本人，后台「应用审核」一键通过）。
 
 ## 部署后待办
 

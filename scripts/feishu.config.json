@@ -1,4 +1,4 @@
 {
-  "folder": "",
-  "_说明": "folder 填飞书「GEO发布」文件夹的完整链接或 token，例如 https://xxx.feishu.cn/drive/folder/XXXXXXXX。把要发布的文档放进该文件夹，并确保该文件夹已分享给应用（可阅读）。"
+  "folder": "N9bzf2GSMlxgnddUw8fcBZkWnYf",
+  "_说明": "folder 为应用自有的「GEO发布」文件夹（应用创建并共享给 todd wu，编辑权限）。在飞书「共享文件夹」中找到 GEO发布 写入文档即可。"
 }

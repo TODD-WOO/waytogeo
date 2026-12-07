@@ -286,7 +286,7 @@ async function main() {
   }
   console.log(`发现 ${docs.length} 篇文档，开始转换…\n`);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString('sv-SE'); // 本地时区 YYYY-MM-DD
   const published = [];
 
   for (const doc of docs) {
@@ -332,9 +332,10 @@ async function main() {
         continue;
       }
 
-      // 描述：取第一段正文纯文本
+      // 描述：取第一段正文纯文本（去除 Markdown 标记）
       const firstPara = mdBody.split('\n').find((l) => l.trim() && !l.startsWith('#') && !l.startsWith('![')) ?? '';
-      const description = (metaLine?.description || plain(firstPara.match(/\[(.*?)\]|(.*)/g)?.join('') || firstPara) || meta.title).slice(0, 80);
+      const desc0 = metaLine?.description || firstPara.replace(/[*`~[\]!]/g, '') || meta.title;
+      const description = String(desc0).slice(0, 80);
 
       const front = [
         '---',
